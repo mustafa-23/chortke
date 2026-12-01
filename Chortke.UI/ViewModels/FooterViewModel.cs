@@ -1,14 +1,12 @@
-﻿using Chortke.Data;
+﻿using Chortke.Common;
+using Chortke.Data;
 using DevExpress.Mvvm.Native;
 using Moonlight;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
-using System.Windows;
-using Chortke.Common;
-using DevExpress.Mvvm.POCO;
-using System.ComponentModel;
 
 namespace Chortke.UI.ViewModels;
 
@@ -22,7 +20,7 @@ public class FooterViewModel : Moonlight.MVVM.ViewModelBase<FooterViewModel>
 		{
 			if (dbfiles.Count == 0)
 			{
-				var temp = Directory.GetFiles(Directory.GetCurrentDirectory(), "*.db");
+				var temp = Directory.GetFiles(Path.GetDirectoryName(DBHandler.DBPath) ?? Directory.GetCurrentDirectory(), "*.db");
 				dbfiles.AddRange(temp.Select(x => Path.GetFileName(x)));
 				SelectedDBFile = dbfiles.FirstOrDefault(x => x.StartsWith("chortke")) ?? "chortke.db";
 			}

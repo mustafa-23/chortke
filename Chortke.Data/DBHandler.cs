@@ -9,9 +9,9 @@ public static class DBHandler
 	private static string log = string.Empty;
 	private static string _dbName = "chortke.db";
 #if DEBUG
-	private static string DBPath => _dbName;
+	public static string DBPath => _dbName;
 #else
-	private static string DBPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Chortke", _dbName);
+	public static string DBPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Chortke", _dbName);
 #endif
 
 	static DBHandler()
