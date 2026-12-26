@@ -8,6 +8,7 @@
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <AssemblyVersion>1.1.0.0</AssemblyVersion>
     <FileVersion>1.1.0.0</FileVersion>
+    <AssemblyName>Chortke</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>

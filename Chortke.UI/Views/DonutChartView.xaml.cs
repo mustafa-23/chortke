@@ -56,7 +56,7 @@ namespace Chortke.UI.Views
 			int index = 0;
 			foreach (var book in Books)
 			{
-				var articles = DBHandler.GetArticlesByBookId(book.Id);
+				var articles = DBHandler.ArticleHandler.GetArticlesByBookId(book.Id);
 				var sum = Math.Abs(articles.Sum(x => (x.IsDebit ? -1 : 1) * x.Amount) + ((book.IsCredit ? 1 : -1) * book.InitialAmount));
 				slices.Add(new PieSlice(sum, Color.FromHex(COLORS[index]), ""));
 				total += sum;

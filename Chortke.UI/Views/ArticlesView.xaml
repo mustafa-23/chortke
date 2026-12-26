@@ -6,40 +6,134 @@
              xmlns:local="clr-namespace:Chortke.UI.Views"
              xmlns:vm="clr-namespace:Chortke.UI.ViewModels"
              xmlns:m="clr-namespace:Chortke.Models"
+             xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+             xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance Type={x:Type vm:ArticlesViewModel}}"
              d:DesignHeight="450" d:DesignWidth="800">
 
     <UserControl.Resources>
-
-
         <x:Array x:Key="Articles" Type="{x:Type m:ArticleModel}">
             <m:ArticleModel Amount="10000000" Description="test article" IsDebit="True" CreateDate="1995/6/26"/>
             <m:ArticleModel Amount="10000000" Description="test article" IsDebit="True" CreateDate="1995/6/26"/>
         </x:Array>
+
+        <CollectionViewSource x:Key="DateSource" Source="{Binding ArticlesDate}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="" Converter="{StaticResource DateToYearConverter}"/>
+                <PropertyGroupDescription PropertyName="" Converter="{StaticResource DateToMonthNameConverter}"/>
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+
     </UserControl.Resources>
 
-    <Grid Visibility="{Binding Visibility}" Background="{StaticResource Brushes.Primary}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-        <Border DockPanel.Dock="Top" Background="{StaticResource Brushes.Secondary}" CornerRadius="8" Margin="8"
+    <dxmvvm:Interaction.Behaviors>
+        <dxmvvm:EventToCommand EventName="Loaded"  Command="{Binding FillArticlesDateCommand}"/>
+    </dxmvvm:Interaction.Behaviors>
+
+    <Grid Visibility="{Binding Visibility}" Background="{StaticResource Brushes.Primary}"
+          Margin="0,2,0,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="50"/>
+            <ColumnDefinition Width="240"/>
+            <ColumnDefinition />
+            <ColumnDefinition Width="290"/>
+        </Grid.ColumnDefinitions>
+
+        <!--#region ActionBar -->
+        <Border Background="{StaticResource Brushes.Secondary}">
+            <StackPanel Margin="0,8,0,0">
+            </StackPanel>
+        </Border>
+        <!--#endregion-->
+
+        <!--#region Settings -->
+        <Border Background="{StaticResource Brushes.Secondary}" Margin="2,0,0,0"
+                Grid.Column="1">
+            <DockPanel Margin="10,16">
+                <Button Content="{DynamicResource String.Search}" DockPanel.Dock="Bottom"
+                        Command="{Binding SearchCommand}"/>
+                <StackPanel>
+                    <TextBox Tag="{DynamicResource Desc}" Text="{Binding Filter.Description,Mode=OneWayToSource}"
+                             Margin="0,0,0,12"/>
+
+                    <UniformGrid Rows="1">
+                        <StackPanel Margin="0,0,2,0">
+                            <Label Style="{StaticResource Label.FieldTitle}" Content="{DynamicResource String.FromDate}"/>
+                            <dxe:TextEdit Style="{StaticResource EditText.DateTime}" MinWidth="0"
+                                  EditValue="{Binding Filter.FromDate,Mode=TwoWay,Converter={StaticResource DateTimeToPersian}}"/>
+                        </StackPanel>
+
+                        <StackPanel>
+                            <Label Style="{StaticResource Label.FieldTitle}" Content="{DynamicResource String.ToDate}"/>
+                            <dxe:TextEdit Style="{StaticResource EditText.DateTime}" MinWidth="0"
+                                  EditValue="{Binding Filter.ToDate,Mode=TwoWay,Converter={StaticResource DateTimeToPersian}}"/>
+                        </StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <!--#endregion-->
+
+        <!--#region Selection -->
+        <Border Background="{StaticResource Brushes.Secondary}" Grid.Column="3">
+            <Grid Margin="0,16,0,0">
+                <ScrollViewer>
+                    <ListBox Margin="-12,0,0,0" BorderThickness="0" Background="Transparent" FontSize="14"
+                             ItemsSource="{Binding Source={StaticResource DateSource}}"
+                             SelectedItem="{Binding SelectedDate}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Converter={StaticResource DateTimeToPersian},ConverterParameter='d'}"
+                                           Width="32" TextAlignment="Center" Margin="0,2,0,0"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                        <ListBox.GroupStyle>
+                            <GroupStyle ContainerStyle="{StaticResource CalendarStyle}"/>
+                        </ListBox.GroupStyle>
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Width="230"/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                    </ListBox>
+                </ScrollViewer>
+                <TextBlock Text="{DynamicResource Loading}" 
+                           Visibility="{Binding IsLoading,Converter={StaticResource Visibility.FromBool}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </Grid>
+        </Border>
+        <!--#endregion-->
+
+        <!--#region MainContent -->
+        <DockPanel Grid.Column="2" Margin="8">
+
+            <Grid DockPanel.Dock="Top" Margin="16,8,0,16">
+                <TextBlock Text="{Binding SelectedDate,Converter={StaticResource DateTimeToPersian},ConverterParameter='w d n y'}"
+                           FontSize="16" Foreground="{DynamicResource Brushes.LightForeground}"/>
+                <TextBlock Text="{Binding FilterString}" Visibility="{DXBinding 'SelectedDate==null?`Visible`:`Collapsed`'}"
+                           FontSize="16" Foreground="{DynamicResource Brushes.LightForeground}"/>
+            </Grid>
+
+            <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brushes.LightForeground}" 
+                    DockPanel.Dock="Bottom" Margin="12,0,12,24">
+                <UniformGrid Columns="2" Rows="1" Width="250" HorizontalAlignment="Right">
+                    <TextBlock Style="{StaticResource Text.Credit}" Text="{Binding TotalCredit,StringFormat=\{0:C0\}}"/>
+                    <TextBlock Style="{StaticResource Text.Debit}" Text="{Binding TotalDebit,StringFormat=\{0:C0\}}"/>
+                </UniformGrid>
+            </Border>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Articles}" AlternationCount="2"/>
+            </ScrollViewer>
+        </DockPanel>
+        <!--#endregion-->
+
+        <!--<Border DockPanel.Dock="Top" Background="{StaticResource Brushes.Secondary}" CornerRadius="8" Margin="8"
                 BorderBrush="{StaticResource Brushes.Primary}" BorderThickness="1"
                 Grid.Row="0">
             <Grid Margin="4">
-                <StackPanel Orientation="Horizontal">
-                    <Label Content="{DynamicResource Desc}"/>
-                    <TextBox Width="250" FontSize="14" Text="{Binding Filter.Description,Mode=OneWayToSource}"/>
-                    <Label Content="From Date" Margin="16,0,0,0"/>
-                    <TextBox Width="150" FontSize="14" Text="{Binding Filter.FromDate,Mode=TwoWay,Converter={StaticResource DateTimeToPersian}}"/> 
-                    <Label Content="To Date" Margin="16,0,0,0"/>
-                    <TextBox Width="150" FontSize="14" Text="{Binding Filter.ToDate,Mode=TwoWay,Converter={StaticResource DateTimeToPersian}}"/>
-                </StackPanel>
-                <Button Content="Search" HorizontalAlignment="Right"
-                        Width="75" Margin="0,0,8,0" Command="{Binding SearchCommand}"/>
+
             </Grid>
         </Border>
         <TextBlock DockPanel.Dock="Top" Margin="16,4" FontSize="14" Grid.Row="1">
@@ -57,6 +151,6 @@
                 <TextBlock Style="{StaticResource Text.Credit}" Text="{Binding TotalCredit,StringFormat=\{0:C0\}}"/>
                 <TextBlock Style="{StaticResource Text.Debit}" Text="{Binding TotalDebit,StringFormat=\{0:C0\}}"/>
             </UniformGrid>
-        </StackPanel>
+        </StackPanel>-->
     </Grid>
 </UserControl>

@@ -18,7 +18,7 @@
             <Border x:Name="Border" CornerRadius="8" Margin="2,4" Height="36">
                 <Grid VerticalAlignment="Center" Margin="16,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="110"/>
                         <ColumnDefinition Width="200"/>
                         <ColumnDefinition/>
                         <ColumnDefinition Width="150"/>
@@ -27,7 +27,7 @@
                     <TextBlock x:Name="index" Text="{Binding (ItemsControl.AlternationIndex),RelativeSource={RelativeSource TemplatedParent}}"
                                Visibility="Collapsed"/>
                     <c:TypeTextView Style="{StaticResource Text.DisplayField}" FontSize="14"
-                                    Type="DateAndTime" RawText="{Binding CreateDate}"/>
+                                    Type="DateAndTime" RawText="{Binding CreateDate}" VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="1" Text="{Binding BookId,Converter={StaticResource Title.FromId}}" FontSize="12"
                                Foreground="Gray" HorizontalAlignment="Center"/>
                     <TextBlock Grid.Column="2" Text="{Binding Description}" FontSize="14" TextTrimming="CharacterEllipsis"/>
@@ -75,7 +75,12 @@
 
         <Border Background="{StaticResource Brushes.Secondary}" Margin="2,0,0,0"
                 Grid.Column="1">
-            <uc:BookSelectControl FontSize="18" SelectedBook="{Binding DataContext.CurrentBook,ElementName=root,Mode=TwoWay}" Tag="BooksView"/>
+            <DockPanel Margin="8">
+                    <CheckBox x:Name="chkDisplay" Style="{StaticResource CheckBox.Binary}" DockPanel.Dock="Top"
+                              Tag="فقط دفاتر فعال" Content="همه دفاتر" Margin="16,0"/>
+                <uc:BookSelectControl FontSize="16" SelectedBook="{Binding DataContext.CurrentBook,ElementName=root,Mode=TwoWay}" Tag="BooksView"
+                                      DisplayUnVisibleBooks="{Binding IsChecked,ElementName=chkDisplay}"/>
+            </DockPanel>
         </Border>
 
         <!--#region Articles -->
@@ -148,21 +153,35 @@
                 <TextBlock Text="{StaticResource Book}" FontSize="18" FontWeight="Bold"
                            Foreground="Gray"/>
                 <Border Height="1" Background="LightGray" Margin="0,8,0,16"/>
-                <TextBox x:Name="txtName" Tag="{StaticResource Book_Name}" FontSize="16"
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Margin="8,0,0,8">
+                        <TextBlock Text="فعال" Foreground="{DynamicResource Brushes.LightForeground}" FontSize="10" Margin="8,8,0,4"/>
+                        <CheckBox Style="{StaticResource CheckBox.Switch}" HorizontalAlignment="Left"
+                                  IsChecked="{Binding CurrentBook.IsVisible,Mode=TwoWay}"
+                                  Content="{DynamicResource Credit}" Tag="{DynamicResource Debit}"
+                                  FontSize="16"/>
+                    </StackPanel>
+                    <TextBox x:Name="txtName" Tag="{StaticResource Book_Name}" FontSize="16"
                          Text="{Binding CurrentBook.Name,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+                </DockPanel>
                 <DockPanel Margin="0,8,0,8">
-                    <TextBlock Text="تومان" DockPanel.Dock="Right" Foreground="Gray"
-                               VerticalAlignment="Bottom" Margin="10,0,10,8"/>
+                    <StackPanel DockPanel.Dock="Right" Margin="8,0,0,0">
+                        <TextBlock Text="ماهیت" Foreground="{DynamicResource Brushes.LightForeground}" FontSize="10" Margin="8,0,0,4"/>
+                        <CheckBox Style="{StaticResource CheckBox.Binary}" HorizontalAlignment="Left"
+                                  IsChecked="{Binding CurrentBook.IsCredit,Mode=TwoWay}"
+                                  Content="{DynamicResource Credit}" Tag="{DynamicResource Debit}"
+                                  FontSize="12"/>
+                    </StackPanel>
                     <TextBox x:Name="txtAmount" Tag="{StaticResource Book_InitialAmount}"  
                              Text="{Binding CurrentBook.InitialAmount,Mode=TwoWay, StringFormat=\{0:N0\}, UpdateSourceTrigger=PropertyChanged,FallbackValue=0}"
                              IsEnabled="{DXBinding 'CurrentBook.Children.Count == 0'}"    
                              FontSize="16" Grid.Column="1"/>
                 </DockPanel>
-                <TextBlock Text="ماهیت" Foreground="{DynamicResource Brushes.LightForeground}" FontSize="10" Margin="8,0,0,0"/>
-                <CheckBox Style="{StaticResource CheckBox.Binary}" HorizontalAlignment="Left"
-                          IsChecked="{Binding CurrentBook.IsCredit,Mode=TwoWay}"
-                          Content="{DynamicResource Credit}" Tag="{DynamicResource Debit}"
-                          FontSize="16"/>
+
+                <TextBlock Margin="0,8,0,0" Foreground="{DynamicResource Brushes.LightForeground}">
+                    مسیر:
+                    <TextBlock Text="{Binding CurrentBook.AbsolutePath}"/>
+                </TextBlock>
             </StackPanel>
         </Border>
     </Grid>

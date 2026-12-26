@@ -8,6 +8,8 @@ public class Book
 	public long InitialAmount { get; set; }
 	public bool IsCredit { get; set; }
 	public Book? Parent { get; set; }
+	public bool IsVisible { get; set; } = true;
+	public string Path { get; set; } = string.Empty;
 
 	public ICollection<Book> Children { get; set; } = [];
 	public ICollection<Article> Articles { get; set; } = [];

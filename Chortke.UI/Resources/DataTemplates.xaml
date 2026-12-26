@@ -7,11 +7,12 @@
                     xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
                     xmlns:dxmvvm="http://schemas.devexpress.com/winfx/2008/xaml/mvvm"
                     xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
-                    xmlns:b="http://schemas.microsoft.com/xaml/behaviors">
+                    xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+                    xmlns:c="clr-namespace:Chortke.Common">
 
     <HierarchicalDataTemplate x:Key="Book.HierarchialTemplate" 
                               DataType="{x:Type m:BookModel}" ItemsSource="{Binding Children}">
-        <TextBlock Text="{Binding Name}" />
+        <TextBlock Text="{Binding Name}"/>
     </HierarchicalDataTemplate>
 
     <!--#region ArticleModel -->
@@ -53,9 +54,9 @@
                     </Ellipse>
                     <ToggleButton IsChecked="{Binding IsDebit,Mode=TwoWay}" Opacity="0" Cursor="Hand"/>
                     <TextBox Text="{Binding Amount, Mode=TwoWay, StringFormat=\{0:N0\}, UpdateSourceTrigger=PropertyChanged,FallbackValue=0}"
-                             FontSize="16" Grid.Column="1" Margin="4,0"/>
+                             FontSize="16" Grid.Column="1" Margin="4,0" Height="Auto"/>
                     <ToggleButton x:Name="tgbBook" Content="{Binding Book.Name,TargetNullValue='انتخاب دفتر حسابداری'}"
-                                  Grid.Column="2" Margin="4,0" ToolTip="{Binding Book.FullPath}"/>
+                                  Grid.Column="2" Margin="4,0"/>
                     <Popup IsOpen="{Binding IsChecked,ElementName=tgbBook,Mode=TwoWay}" StaysOpen="False"
                                PlacementTarget="{Binding ElementName=tgbBook}" Placement="Bottom"
                                AllowsTransparency="True">
@@ -113,43 +114,73 @@
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type m:ArticleModel}">
-        <Border x:Name="Border" CornerRadius="16" Margin="2,4" Height="36">
-            <DockPanel Margin="16,12,16,8" VerticalAlignment="Center">
-                <Grid DockPanel.Dock="Right" Width="250">
-                    <TextBlock x:Name="txtAmount" Text="{Binding Amount,StringFormat=\{0:C0\}}"
-                                FontSize="18" Foreground="Green" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="txtIndex" Text="{Binding Path=(ItemsControl.AlternationIndex),RelativeSource={RelativeSource TemplatedParent}}"
-                                   Visibility="Collapsed"/>
-                </Grid>
-                <TextBlock Text="{Binding Book.Name}" VerticalAlignment="Center"
-                           FontSize="16" ToolTip="{Binding Book.FullPath}"/>
-                <TextBlock Text="{Binding Description}" VerticalAlignment="Center"
-                           FontSize="14" HorizontalAlignment="Center"
-                           ToolTip="{Binding Description}"
+        <Border x:Name="Border" CornerRadius="16" Margin="2,4" Height="50" 
+                Background="#55FFFFFF" BorderThickness="1" BorderBrush="Transparent">
+            <Grid Margin="16,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto" MinWidth="50"/>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="140"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel x:Name="actionPanel" Grid.Column="0" Orientation="Horizontal" Margin="0,0,16,0" Visibility="Hidden">
+                    <Button Style="{StaticResource Button.Iconic}" ToolTip="نمایش سند" Command="{Binding ShowDocumentCommand}"
+                            Content="{DynamicResource ic_document}" Width="16" Height="16" Cursor="Hand"
+                            Background="{DynamicResource Brushes.LightForeground}"
+                            wpf:CommonProps.HoverColor="{DynamicResource Brushes.Foreground}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Book.Name}" VerticalAlignment="Center"
+                           FontSize="14" ToolTip="{Binding Book.Path}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Book.AbsolutePath}" FontSize="10" Foreground="{DynamicResource Brushes.LightForeground}"/>
+                </StackPanel>
+
+                <TextBlock Grid.Column="2" Text="{Binding Description}" 
+                           VerticalAlignment="Center" HorizontalAlignment="Left"
+                           FontSize="12" ToolTip="{Binding Description}"
                            Margin="8,0" TextTrimming="CharacterEllipsis"/>
-            </DockPanel>
+
+                <TextBlock Grid.Column="3" Text="{Binding Tag}" HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+
+                <c:TypeTextView Grid.Column="4" RawText="{Binding CreateDate}"
+                                Type="DateAndTime" VerticalAlignment="Center"/>
+
+                <c:TypeTextView Grid.Column="5" x:Name="txtAmount" Type="Money" RawText="{Binding Amount}"
+                                FontSize="16" Foreground="Green" VerticalAlignment="Center"
+                                HorizontalAlignment="Right"/>
+
+            </Grid>
         </Border>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsDebit}" Value="True">
                 <Setter TargetName="txtAmount" Property="Foreground" Value="Red" />
-                <Setter TargetName="txtAmount" Property="HorizontalAlignment" Value="Right" />
             </DataTrigger>
-            <Trigger SourceName="txtIndex" Property="Text" Value="0">
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Border" Property="BorderBrush" Value="Gray" />
+                <Setter TargetName="actionPanel" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <!--<Trigger Property="ItemsControl.AlternationIndex" Value="0">
                 <Setter TargetName="Border" Property="Background">
                     <Setter.Value>
                         <SolidColorBrush Color="White" Opacity="0.2"/>
                     </Setter.Value>
                 </Setter>
-            </Trigger>
+            </Trigger>-->
         </DataTemplate.Triggers>
     </DataTemplate>
     <!--#endregion-->
 
     <DataTemplate DataType="{x:Type m:DocumentModel}">
-        <Grid Margin="1,0" Width="30">
+        <DockPanel Width="230">
             <TextBlock Text="{Binding CreateDate, Converter={StaticResource DateTimeToPersian},ConverterParameter='d'}"
                        HorizontalAlignment="Center"/>
-        </Grid>
+            <TextBlock Text="{Binding Description}"/>
+        </DockPanel>
     </DataTemplate>
 
     <DataTemplate x:Key="Article.List" DataType="{x:Type m:ArticleModel}">
@@ -163,7 +194,7 @@
                     <ColumnDefinition Width="125"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="{Binding Book.Name}" VerticalAlignment="Center"
-                               ToolTip="{Binding Book.FullPath}"/>
+                               ToolTip="{Binding Book.Path}"/>
                 <TextBlock Grid.Column="1" Text="{Binding CreateDate,Converter={StaticResource DateTimeToPersian}}" VerticalAlignment="Center"
                                />
                 <TextBlock Grid.Column="2" Text="{Binding Description}" TextTrimming="CharacterEllipsis"

@@ -20,7 +20,8 @@ public class FooterViewModel : Moonlight.MVVM.ViewModelBase<FooterViewModel>
 		{
 			if (dbfiles.Count == 0)
 			{
-				var temp = Directory.GetFiles(Path.GetDirectoryName(DBHandler.DBPath) ?? Directory.GetCurrentDirectory(), "*.db");
+				var directory = Path.GetDirectoryName(DBHandler.DBPath);
+				var temp = Directory.GetFiles(string.IsNullOrEmpty(directory) ? Directory.GetCurrentDirectory() : directory, "*.db");
 				dbfiles.AddRange(temp.Select(x => Path.GetFileName(x)));
 				SelectedDBFile = dbfiles.FirstOrDefault(x => x.StartsWith("chortke")) ?? "chortke.db";
 			}

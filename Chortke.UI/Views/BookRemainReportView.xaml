@@ -8,68 +8,82 @@
              xmlns:vm="clr-namespace:Chortke.UI.ViewModels"
              xmlns:ctrl="clr-namespace:Chortke.UserControls"
              xmlns:wpf="clr-namespace:Moonlight.WPF;assembly=Moonlight"
+             xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance Type={x:Type vm:BookRemainReportViewModel}}"
              d:DesignHeight="450" d:DesignWidth="800"
              x:Name="parent">
-    
+
+    <UserControl.InputBindings>
+        <KeyBinding Key="F5" Command="{Binding SearchCommand}"/>
+    </UserControl.InputBindings>
+
     <Grid Visibility="{Binding Visibility}" Background="{StaticResource Brushes.Primary}">
-        <DockPanel>
-            <!--#region Report Settings -->
-            <Border DockPanel.Dock="Top" Background="{StaticResource Brushes.Secondary}" CornerRadius="8" Margin="8"
-                    BorderBrush="{StaticResource Brushes.Primary}" BorderThickness="1">
-                <Grid Margin="4">
-                    <StackPanel Orientation="Horizontal">
-                        <ToggleButton x:Name="tgbBooks" Content="{Binding SelectedBook.FullPath,FallbackValue='انتخاب دفتر'}"
-                                      Padding="8,0"/>
-                        <Popup IsOpen="{Binding IsChecked,Mode=TwoWay,ElementName=tgbBooks}" AllowsTransparency="True"
-                               StaysOpen="False">
-                            <Border Background="{StaticResource Brushes.Secondary}" CornerRadius="8"
-                                    BorderBrush="{StaticResource Brushes.Primary}" BorderThickness="1">
-                                <ctrl:BookSelectControl SelectedBook="{Binding DataContext.SelectedBook,ElementName=parent,Mode=TwoWay}" Tag="BookRemainReportView"/>
-                            </Border>
-                        </Popup>
-                        <Label Content="To Date" Margin="16,0,0,0"/>
-                        <TextBox Width="150" FontSize="14" Text="{Binding Filter.ToDate,Mode=TwoWay,Converter={StaticResource DateTimeToPersian}}"/>
-                    </StackPanel>
-                    <Button Content="گزارش" HorizontalAlignment="Right" Background="{StaticResource Brushes.Primary}"
-                            Width="75" Margin="0,0,8,0" Command="{Binding SearchCommand}"/>
-                </Grid>
-            </Border>
-            <!--#endregion-->
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"/>
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+
+        <!--#region Report Settings -->
+        <Border Grid.Column="0" Background="{StaticResource Brushes.Secondary}"  Margin="0,1,0,0"
+                BorderBrush="{StaticResource Brushes.Primary}" BorderThickness="1">
+            <DockPanel Margin="12">
+                <Button DockPanel.Dock="Bottom" Content="گزارش" Background="{StaticResource Brushes.Primary}"
+                        Command="{Binding SearchCommand}"/>
+                <StackPanel>
+                    <ToggleButton x:Name="tgbBooks" Style="{StaticResource Toggle.Link}" Content="{Binding SelectedBook.Path,FallbackValue='انتخاب دفتر'}"
+                                  HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                    <Popup IsOpen="{Binding IsChecked,Mode=TwoWay,ElementName=tgbBooks}" AllowsTransparency="True"
+                            PlacementTarget="{Binding ElementName=tgbBooks}" StaysOpen="False">
+                        <Border Style="{StaticResource Border.Popup}" Margin="26">
+                            <ctrl:BookSelectControl SelectedBook="{Binding DataContext.SelectedBook,ElementName=parent,Mode=TwoWay}" Tag="BookRemainReportView"/>
+                        </Border>
+                    </Popup>
+                    <Label Content="تا تاریخ" />
+                    <dxe:TextEdit Style="{StaticResource EditText.DateTime}"
+                                  EditValue="{Binding Filter.ToDate,Mode=TwoWay,Converter={StaticResource DateTimeToPersian}}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <!--#endregion-->
+
+        <DockPanel Grid.Column="1">
 
             <!--#region Summary -->
-            <StackPanel Grid.Row="3" Margin="46,8,40,16" DockPanel.Dock="Bottom">
-                <Border Height="1" Background="{DynamicResource Brushes.Accent}" Margin="0,0,0,16"/>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <c:TypeTextView Style="{StaticResource Text.DisplayField}" Grid.Column="0" Type="Money" RawText="{Binding Remain}"
+            <StackPanel Grid.Row="3" Margin="0,0,0,0" DockPanel.Dock="Bottom">
+                <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brushes.LightForeground}" Margin="12,0,12,24">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <c:TypeTextView Style="{StaticResource Text.DisplayField}" Grid.Column="0" Type="Money" RawText="{Binding Remain}"
                                     TextAlignment="Right"/>
-                    <c:TypeTextView Style="{StaticResource Text.Credit}" Grid.Column="1" Type="Money" RawText="{Binding TotalCredit}"
+                        <c:TypeTextView Style="{StaticResource Text.Credit}" Grid.Column="1" Type="Money" RawText="{Binding TotalCredit}"
                                     Margin="0,0,40,0"/>
-                    <c:TypeTextView Style="{StaticResource Text.Debit}" Grid.Column="2" Type="Money" RawText="{Binding TotalDebit}"/>
-                </Grid>
+                        <c:TypeTextView Style="{StaticResource Text.Debit}" Grid.Column="2" Type="Money" RawText="{Binding TotalDebit}"/>
+                    </Grid>
+                </Border>
             </StackPanel>
             <!--#endregion-->
 
-            <ScrollViewer Margin="16,32" Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                <ItemsControl ItemsSource="{Binding Articles}" d:ItemsSource="{StaticResource Articles}"
-                              ItemTemplate="{StaticResource Article.List}"
-                              AlternationCount="2"/>
-            </ScrollViewer>
-            
+            <Grid>
+                <ScrollViewer Margin="16,32" Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Articles}" d:ItemsSource="{StaticResource Articles}"/>
+                </ScrollViewer>
+                <Border x:Name="loading" Visibility="{Binding IsLoading,Converter={StaticResource Visibility.FromBool}}">
+                    <Border.Background>
+                        <SolidColorBrush Color="{StaticResource Colors.Primary}" Opacity="0.5"/>
+                    </Border.Background>
+                    <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" Text="در حال دریافت اطلاعات ..."/>
+                </Border>
+            </Grid>
+
         </DockPanel>
-        <Border x:Name="loading" Visibility="{Binding IsLoading,Converter={StaticResource Visibility.FromBool}}">
-            <Border.Background>
-                <SolidColorBrush Color="{StaticResource Colors.Primary}" Opacity="0.5"/>
-            </Border.Background>
-            <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" Text="Loading Data..."/>
-        </Border>
+
     </Grid>
-    
+
 </UserControl>
 

@@ -32,7 +32,7 @@
 
     <Border Style="{StaticResource Border.Dialog}" KeyboardNavigation.TabNavigation="Cycle">
         <DockPanel Margin="8">
-            <StackPanel DockPanel.Dock="Top">
+            <StackPanel DockPanel.Dock="Top" IsEnabled="{DXBinding 'IsDisplayMode == false'}">
                 <Grid>
                     <TextBlock Text="{DynamicResource Document}" Style="{StaticResource MainTitle}"
                                HorizontalAlignment="Left"/>
@@ -76,7 +76,7 @@
                 <TextBox DockPanel.Dock="Bottom" Tag="{StaticResource Desc}"
                          Text="{Binding Document.Description,Mode=TwoWay}"/>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Document.Articles}"
+                    <ItemsControl ItemsSource="{Binding Document.Articles}" IsEnabled="{DXBinding 'IsDisplayMode == false'}"
                                   ItemTemplate="{StaticResource ArticleModel.EditTemplate}"
                                   d:ItemsSource="{StaticResource TestArticles}"/>
                 </ScrollViewer>

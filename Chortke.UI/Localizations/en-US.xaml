@@ -63,4 +63,9 @@
 
     <s:String x:Key="UndoneMessage">This process can not be undone</s:String>
 
+    <!--#region Reports -->
+    <s:String x:Key="String.FromDate">From</s:String>
+    <s:String x:Key="String.ToDate">To</s:String>
+    <!--#endregion-->
+
 </ResourceDictionary>

@@ -29,6 +29,16 @@ public partial class BookSelectControl : UserControl, INotifyPropertyChanged
 	public static readonly DependencyProperty SelectedBookProperty =
 		DependencyProperty.Register("SelectedBook", typeof(BookModel), typeof(BookSelectControl), new PropertyMetadata(null));
 
+	public bool DisplayUnVisibleBooks
+	{
+		get { return (bool)GetValue(DisplayUnVisibleBooksProperty); }
+		set { SetValue(DisplayUnVisibleBooksProperty, value); }
+	}
+	public static readonly DependencyProperty DisplayUnVisibleBooksProperty =
+		DependencyProperty.Register(nameof(DisplayUnVisibleBooks), typeof(bool), typeof(BookSelectControl), new PropertyMetadata(false));
+
+
+
 	public event PropertyChangedEventHandler? PropertyChanged;
 
 	public BookSelectControl()

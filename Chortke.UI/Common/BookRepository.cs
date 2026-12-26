@@ -199,7 +199,7 @@ public class BookRepository : BindableBase
 		if (book.IsPlaceHolder)
 			return;
 
-		if (!_flatBooks.Contains(book))
+		if (!_flatBooks.Any(x => x.Id == book.Id))
 			_flatBooks.Add(book);
 		book.PropertyChanged -= Book_PropertyChanged;
 		book.PropertyChanged += Book_PropertyChanged;

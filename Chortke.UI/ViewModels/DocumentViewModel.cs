@@ -6,6 +6,7 @@ using DevExpress.Mvvm.Native;
 using Moonlight;
 using Moonlight.MVVM;
 using System;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 
@@ -16,6 +17,7 @@ namespace Chortke.UI.ViewModels
 		#region Bindabls
 		public virtual DocumentModel Document { get; set; } = default!;
 		public virtual object Parameter { get; set; } = default!;
+		public virtual bool IsDisplayMode { get; set; }
 		#endregion
 
 		#region Constructors
@@ -32,7 +34,7 @@ namespace Chortke.UI.ViewModels
 			try
 			{
 				var mapped = Document.Map<Document>((m, e) => e.Articles = [.. (m as DocumentModel).Articles.Map<ArticleModel, Article>()]);
-				DBHandler.SaveDocument(mapped);
+				DBHandler.DocumentRepository.SaveDocument(mapped);
 				BreakArticleConnection();
 				if (MyModuleManager.DefaultManager.IsInjected(Regions.Main, Modules.Documents))
 					Messenger.Default.Send(DocumentsViewModel.Action.Update);
@@ -75,21 +77,51 @@ namespace Chortke.UI.ViewModels
 		#endregion
 
 		#region Property Change Methods
-		protected virtual void OnParameterChanged(object oldValue)
+		protected virtual async void OnParameterChanged(object oldValue)
 		{
-			if (Parameter is DocumentModel doc)
+			DocumentModel doc = null;
+			if (Parameter is VMParameter param)
 			{
-				doc.Articles.ForEach(x =>
+				if (param.Document != null)
+					doc = param.Document;
+				else if (param.DocumentId.HasValue)
 				{
-					x.PropertyChanged += Article_PropertyChanged;
-					x.Book = BookRepository.Instance.GetBook(x.BookId);
-					x.Document = doc;
-				});
-				Document = doc;
+					var unmapped = await DBHandler.DocumentRepository.GetDocumentAsync(param.DocumentId.Value);
+					doc = unmapped.Map<DocumentModel>((s, d) =>
+					{
+						d.Articles = new ObservableCollection<ArticleModel>((s as Document).Articles.Map<Article, ArticleModel>());
+					});
+				}
+				IsDisplayMode = param.Mode == Mode.Display;
 			}
+			else if (Parameter is DocumentModel)
+				doc = Parameter as DocumentModel;
+
+			doc.Articles.ForEach(x =>
+			{
+				if (!IsDisplayMode)
+					x.PropertyChanged += Article_PropertyChanged;
+				x.Book = BookRepository.Instance.GetBook(x.BookId);
+				x.Document = doc;
+			});
+			Document = doc;
 			if (oldValue is DocumentModel oldDoc)
 				oldDoc.Articles.ForEach(x => x.PropertyChanged -= Article_PropertyChanged);
 		}
 		#endregion
+
+		public enum Mode
+		{
+			None = 0,
+			Display = 1,
+			Edit = 2,
+		}
+
+		public class VMParameter(DocumentModel doc, int? docId, Mode mode)
+		{
+			public DocumentModel Document { get; set; } = doc;
+			public int? DocumentId { get; set; } = docId;
+			public Mode Mode { get; set; } = mode;
+		}
 	}
 }

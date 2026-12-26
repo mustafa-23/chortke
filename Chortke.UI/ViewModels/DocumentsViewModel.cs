@@ -45,7 +45,7 @@ namespace Chortke.UI.ViewModels
 			IsLoading = true;
 			try
 			{
-				var docs = (await Task.Run(DBHandler.GetDocuments)).ToList();
+				var docs = (await Task.Run(DBHandler.DocumentRepository.GetDocuments)).ToList();
 
 				var mapped = docs.Map<Document, DocumentModel>((s, d) => d.Articles.AddRange((s as Document).Articles.Map<Article, ArticleModel>())).ToList();
 				mapped.ForEach(x => x.Articles.ForEach(a => a.Book = BookRepository.Instance.GetBook(a.BookId)));

@@ -1,5 +1,7 @@
-﻿using Chortke.Data;
+﻿using Chortke.Common;
+using Chortke.Data;
 using Chortke.UI.Common;
+using Chortke.UI.ViewModels;
 using DevExpress.Mvvm;
 using Moonlight;
 using System;
@@ -17,6 +19,7 @@ namespace Chortke.Models
 		public bool IsDebit { get => GetProperty(() => IsDebit); set => SetProperty(() => IsDebit, value, () => RaisePropertyChanged(nameof(IsCredit))); }
 		public string? Description { get => GetProperty(() => Description); set => SetProperty(() => Description, value, () => RaisePropertyChanged(nameof(IsCredit))); }
 		public string? Tag { get => GetProperty(() => Tag); set => SetProperty(() => Tag, value); }
+		public int DocumentId { get; set; }
 
 		public bool IsCredit => !IsDebit;
 		[Ignore]
@@ -65,6 +68,11 @@ namespace Chortke.Models
 				Tag += $"{Description};";
 				Description = string.Empty;
 			}
+		}
+		public ICommand ShowDocumentCommand => new DelegateCommand(ShowDocument);
+		private void ShowDocument()
+		{
+			MyModuleManager.InjectTopMost(Modules.Document, new DocumentViewModel.VMParameter(null, DocumentId, DocumentViewModel.Mode.Display));
 		}
 		#endregion
 

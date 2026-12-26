@@ -15,6 +15,8 @@ public class ChortkeDbContext(DbContextOptions<ChortkeDbContext> options) : DbCo
 		modelBuilder.Entity<Book>(entity =>
 		{
 			entity.Property(b => b.Name).IsRequired();
+			entity.Property(b => b.IsVisible).HasDefaultValue(true);
+			entity.Property(b => b.Path).HasMaxLength(256);
 
 			entity.HasOne(b => b.Parent)
 				.WithMany(b => b.Children)

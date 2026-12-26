@@ -44,7 +44,7 @@
     
     <s:String x:Key="Book">دفتر حسابداری</s:String>
     <s:String x:Key="Book_Name">عنوان دفتر</s:String>
-    <s:String x:Key="Book_InitialAmount">مانده اولیه</s:String>
+    <s:String x:Key="Book_InitialAmount">مانده اولیه (تومان)</s:String>
     
     <s:String x:Key="Articles">موارد سند</s:String>
     <s:String x:Key="Desc">توضیحات</s:String>
@@ -61,6 +61,14 @@
     <s:String x:Key="DocumentDeleteMessage">ایا شما واقعا از حذف سند با شناسه {0} اطمینان دارید؟</s:String>
 
     <!--#endregion-->
+    
     <s:String x:Key="UndoneMessage">این عملیات قابل برگشت نیست</s:String>
+
+    <!--#region Reports -->
+    <s:String x:Key="String.FromDate">از تاریخ</s:String>
+    <s:String x:Key="String.ToDate">تا تاریخ</s:String>
+    <s:String x:Key="String.Search">جستجو</s:String>
+    <s:String x:Key="String.Report">گزارش</s:String>
+    <!--#endregion-->
 
 </ResourceDictionary>

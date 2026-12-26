@@ -70,7 +70,7 @@ namespace Chortke.UI.ViewModels
 				var childrenIds = GetChildrenIds(CurrentBook);
 				var tempList = new List<ArticleModel>();
 				foreach (var item in childrenIds)
-					tempList.AddRange(DBHandler.GetArticlesByBookId(item).Map<Article, ArticleModel>());
+					tempList.AddRange(DBHandler.ArticleHandler.GetArticlesByBookId(item).Map<Article, ArticleModel>());
 				_articles.Reset(tempList.OrderBy(x => x.CreateDate));
 				tempList.ForEach(x =>
 				{

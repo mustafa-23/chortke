@@ -80,6 +80,7 @@ public static class DBHandler
 				existingBook.Name = book.Name;
 				existingBook.InitialAmount = book.InitialAmount;
 				existingBook.IsCredit = book.IsCredit;
+				existingBook.IsVisible = book.IsVisible;
 			}
 			return ctx.SaveChanges();
 		});
@@ -108,105 +109,114 @@ public static class DBHandler
 	#endregion
 
 	#region Document
-	public static int SaveDocument(Document document)
+	public static class DocumentRepository
 	{
-		ArgumentNullException.ThrowIfNull(document);
-		if (document.Articles is null || document.Articles.Count == 0)
-			throw new InvalidOperationException("A document must contain at least one article.");
-
-		// Validate accounting balance
-		long debit = 0, credit = 0;
-
-		foreach (var article in document.Articles)
+		public static int SaveDocument(Document document)
 		{
-			if (article.IsDebit)
-				debit = checked(debit + article.Amount);
-			else
-				credit = checked(credit + article.Amount);
-		}
+			ArgumentNullException.ThrowIfNull(document);
+			if (document.Articles is null || document.Articles.Count == 0)
+				throw new InvalidOperationException("A document must contain at least one article.");
 
-		if (debit != credit)
-			throw new InvalidOperationException("Document debit and credit totals must be equal.");
+			// Validate accounting balance
+			long debit = 0, credit = 0;
 
-		return ExecuteWithContext(ctx =>
-		{
-			if (document.Id == 0)
-				ctx.Documents.Add(document);
-			else
+			foreach (var article in document.Articles)
 			{
-				var existing = ctx.Documents
-					.Include(d => d.Articles)
-					.FirstOrDefault(d => d.Id == document.Id)
-					?? throw new InvalidOperationException("Document not found.");
-
-				existing.CreateDate = document.CreateDate;
-				existing.Description = document.Description;
-
-				// Remove deleted articles.
-				var submittedIds = document.Articles
-					.Where(a => a.Id != 0)
-					.Select(a => a.Id)
-					.ToHashSet();
-
-				var deletedArticles = existing.Articles
-					.Where(a => !submittedIds.Contains(a.Id))
-					.ToList();
-
-				ctx.Articles.RemoveRange(deletedArticles);
-
-				// Update existing articles and add new ones
-				foreach (var article in document.Articles)
-				{
-					if (article.Id == 0)
-					{
-						existing.Articles.Add(article);
-						continue;
-					}
-
-					var existingArticle = existing.Articles.FirstOrDefault(a => a.Id == article.Id)
-						?? throw new InvalidOperationException($"Article {article.Id} does not belong to this document.");
-
-					existingArticle.Amount = article.Amount;
-					existingArticle.IsDebit = article.IsDebit;
-					existingArticle.CreateDate = article.CreateDate;
-					existingArticle.BookId = article.BookId;
-					existingArticle.Description = article.Description;
-					existingArticle.Tag = article.Tag;
-				}
+				if (article.IsDebit)
+					debit = checked(debit + article.Amount);
+				else
+					credit = checked(credit + article.Amount);
 			}
-			return ctx.SaveChanges();
-		});
 
+			if (debit != credit)
+				throw new InvalidOperationException("Document debit and credit totals must be equal.");
+
+			return ExecuteWithContext(ctx =>
+			{
+				if (document.Id == 0)
+					ctx.Documents.Add(document);
+				else
+				{
+					var existing = ctx.Documents
+						.Include(d => d.Articles)
+						.FirstOrDefault(d => d.Id == document.Id)
+						?? throw new InvalidOperationException("Document not found.");
+
+					existing.CreateDate = document.CreateDate;
+					existing.Description = document.Description;
+
+					// Remove deleted articles.
+					var submittedIds = document.Articles
+						.Where(a => a.Id != 0)
+						.Select(a => a.Id)
+						.ToHashSet();
+
+					var deletedArticles = existing.Articles
+						.Where(a => !submittedIds.Contains(a.Id))
+						.ToList();
+
+					ctx.Articles.RemoveRange(deletedArticles);
+
+					// Update existing articles and add new ones
+					foreach (var article in document.Articles)
+					{
+						if (article.Id == 0)
+						{
+							existing.Articles.Add(article);
+							continue;
+						}
+
+						var existingArticle = existing.Articles.FirstOrDefault(a => a.Id == article.Id)
+							?? throw new InvalidOperationException($"Article {article.Id} does not belong to this document.");
+
+						existingArticle.Amount = article.Amount;
+						existingArticle.IsDebit = article.IsDebit;
+						existingArticle.CreateDate = article.CreateDate;
+						existingArticle.BookId = article.BookId;
+						existingArticle.Description = article.Description;
+						existingArticle.Tag = article.Tag;
+					}
+				}
+				return ctx.SaveChanges();
+			});
+
+		}
+		public static IEnumerable<Document> GetDocuments() => ExecuteWithContext(ctx => ctx.Documents.Include(x => x.Articles).ToList());
+		public static async Task<Document?> GetDocumentAsync(int id) => await ExecuteWithContextAsync(ctx => ctx.Documents.Include(x => x.Articles).SingleAsync(x => x.Id == id));
 	}
-	public static IEnumerable<Document> GetDocuments() => ExecuteWithContext(ctx => ctx.Documents.Include(x => x.Articles).ToList());
 	#endregion
 
 	#region Articles
-	public static List<Article> GetArticlesByBookId(int bookId) => ExecuteWithContext(ctx => ctx.Articles.Where(x => x.BookId == bookId).ToList());
-	public static List<Article> GetArticles(Filter filter)
+	public static class ArticleHandler
 	{
-		ArgumentNullException.ThrowIfNull(filter);
-		return ExecuteWithContext(ctx =>
+		public static List<Article> GetArticlesByBookId(int bookId) => ExecuteWithContext(ctx => ctx.Articles.Where(x => x.BookId == bookId).ToList());
+		public async static Task<List<DateTime>> GetArticlesDateOnly() => await ExecuteWithContextAsync(async ctx => await ctx.Articles.Select(x => x.CreateDate.Date).Distinct().Order().ToListAsync());
+		public static Task<List<Article>> GetArticlesAsync(Filter filter)
 		{
-			IQueryable<Article> query = ctx.Articles;
-			if (filter.BookIds is { Count: > 0 })
-				query = query.Where(a => filter.BookIds.Contains(a.BookId));
+			ArgumentNullException.ThrowIfNull(filter);
 
-			if (filter.FromDate.HasValue)
-				query = query.Where(a => a.CreateDate >= filter.FromDate.Value);
-
-			if (filter.ToDate.HasValue)
-				query = query.Where(a => a.CreateDate <= filter.ToDate.Value);
-
-			if (!string.IsNullOrWhiteSpace(filter.Description))
+			return ExecuteWithContextAsync(ctx =>
 			{
-				query = query.Where(a =>
-					a.Description != null &&
-					a.Description.Contains(filter.Description));
-			}
+				IQueryable<Article> query = ctx.Articles;
+				if (filter.BookIds is { Count: > 0 })
+					query = query.Where(a => filter.BookIds.Contains(a.BookId));
 
-			return query.ToList();
-		});
+				if (filter.FromDate.HasValue)
+					query = query.Where(a => a.CreateDate >= filter.FromDate.Value);
+
+				if (filter.ToDate.HasValue)
+					query = query.Where(a => a.CreateDate <= filter.ToDate.Value);
+
+				if (!string.IsNullOrWhiteSpace(filter.Description))
+				{
+					query = query.Where(a =>
+						a.Description != null &&
+						a.Description.Contains(filter.Description));
+				}
+
+				return query.ToListAsync();
+			});
+		}
 	}
 	#endregion
 

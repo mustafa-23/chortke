@@ -36,8 +36,10 @@ namespace Chortke.UI.ViewModels
 			IsLoading = true;
 			try
 			{
+				ArgumentNullException.ThrowIfNull(SelectedBook,"دفتر");
+
 				Filter.BookIds = [SelectedBook.Id];
-				var docs = (await Task.Run(() => DBHandler.GetArticles(Filter))).ToList();
+				var docs = await DBHandler.ArticleHandler.GetArticlesAsync(Filter);
 				var mapped = docs.Map<Article, ArticleModel>().ToList();
 				Articles.Reset(mapped.OrderBy(x => x.CreateDate));
 				TotalCredit = Articles.Where(x => x.IsCredit).Sum(x => (double)x.Amount);
@@ -46,7 +48,7 @@ namespace Chortke.UI.ViewModels
 			}
 			catch (Exception ex)
 			{
-				MessageBox.Show(ex.Message);
+				MessageBox.Show(ex.Translate());
 			}
 			finally
 			{
